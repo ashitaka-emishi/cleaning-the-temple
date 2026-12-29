@@ -1,6 +1,6 @@
 # Cleaning the Temple
 
-[Play Cleaning the Temple](https://ashitaka-emishi.github.io/cleansing-the-temple/)
+[Play Cleaning the Temple](https://ashitaka-emishi.github.io/cleaning-the-temple/)
 
 A browser game about clearing the temple. Press **F** to flip tables, **W** to crack the whip, and **Space** to jump over people.
 
