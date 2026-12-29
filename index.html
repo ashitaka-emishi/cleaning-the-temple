@@ -1,11 +1,235 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=cleaning-the-temple.html">
-  <title>Cleaning the Temple</title>
+<meta charset="utf-8">
+<title>Cleaning the Temple</title>
+<style>
+/* Standalone page only. Omit this rule when embedding. */
+body{margin:0;background:#080b14;min-height:100vh;display:grid;place-items:center}
+</style>
+<!-- Copy this style and the contents of body to embed. Load React only once. -->
+<style>
+.ctt{width:min(94vw,1080px);max-width:100%;margin:auto;color:#ffeac2;font:bold 15px 'Courier New',monospace;container-type:inline-size;outline:none;user-select:none}
+.ctt header,.ctt footer,.ctt nav,.ctt .stats{display:flex;align-items:center;justify-content:space-between}
+.ctt header,.ctt footer{padding:1.6cqw .3cqw;letter-spacing:.12em;font-size:1.3cqw;color:#98a7c6}
+.ctt header b,.ctt .gold{color:#ffcb65}
+.ctt main{border:2px solid #424b67;background:#111729;box-shadow:0 16px 65px #0006}
+.ctt .stats{font-size:1.5cqw;color:#97a9cd;padding:1.5cqw 3cqw;border-bottom:1px solid #384361}
+.ctt strong{font-size:1.32em;color:#fff1cd;letter-spacing:.06em}
+.ctt .stage{position:relative}
+.ctt canvas{width:100%;display:block}
+.ctt button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:none}
+.ctt button:focus-visible{outline:2px solid white}
+.ctt .start{position:absolute;top:44%;left:50%;transform:translateX(-50%);background:#ffca61;color:#261627;padding:1.1cqw 2.7cqw;box-shadow:0 .42cqw #ab562f,0 .7cqw #090b19;border:2px solid #ffe6a0;letter-spacing:.1em;font-size:1.8cqw;white-space:nowrap}
+.ctt .start:hover{background:#ffe398}
+.ctt nav{border-top:1px solid #475271;padding:1.6cqw;gap:1.5cqw}
+.ctt nav span{flex:1;text-align:center;background:#1a2339;border:1px solid #394664;border-bottom:4px solid #303a55;padding:1.3cqw 0;font-size:1.48cqw}
+.ctt nav span.on{background:#323c53;border-color:#ffcd76}
+.ctt kbd{display:inline-block;border:1px solid currentColor;border-radius:3px;padding:.3em .65em;margin-right:.8em;font:inherit;color:#ffcb65}
+.ctt nav span:nth-child(2) kbd{color:#74e4ca}
+.ctt nav span:last-child kbd{color:#f7a28f}
+.ctt footer button:hover{color:white}
+</style>
 </head>
 <body>
-  <p><a href="cleaning-the-temple.html">Play Cleaning the Temple</a></p>
+<div id="temple-game">Loading Cleaning the Temple…</div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+(function(){
+'use strict';
+const mount=document.getElementById('temple-game');
+if(!window.React || !window.ReactDOM){mount.textContent='React could not load. Check your connection to jsDelivr and reload.';return}
+const h=React.createElement,gold='#ffca60',cream='#ffedc4',mint='#75e5c7',rose='#ff9983';
+const levels=['Outer Court','Money Changers','Livestock Market','Den of Thieves',"High Priest’s Nightmare"];
+const keys=['f','w',' '];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const font={C:[15,16,16,16,16,16,15],L:[16,16,16,16,16,16,31],E:[31,16,16,30,16,16,31],A:[14,17,17,31,17,17,17],N:[17,25,25,21,19,19,17],I:[31,4,4,4,4,4,31],G:[15,16,16,23,17,17,15],T:[31,4,4,4,4,4,4],H:[17,17,17,31,17,17,17],M:[17,27,21,21,17,17,17],P:[30,17,17,30,16,16,16]};
+function logo(c,title,y,color){
+ let x=540-(title.length*6-1)*5;
+ for(let ch of title){
+  (font[ch]||[]).forEach((row,r)=>{
+   for(let i=0;i<5;i++)if(row&(16>>i)){
+    c.fillStyle='#8d493a';c.fillRect(x+i*10,y+r*10+5,10,10);
+    c.fillStyle=r<5?color:(color===gold?'#ffab44':'#ffda9b');c.fillRect(x+i*10,y+r*10,10,10)
+   }
+  });x+=60
+ }
+}
+function paint(c,g,t){
+ const sky=c.createLinearGradient(0,0,0,450);
+ ['#0b1127','#172248','#42355b','#ab5959'].forEach((v,i)=>sky.addColorStop(i/3,v));
+ c.fillStyle=sky;c.fillRect(0,0,1080,490);
+ function label(s,x,y,color=cream,z=20){c.textAlign='center';c.font='bold '+z+'px monospace';c.fillStyle=color;c.fillText(s,x,y)}
+ function art(lines,x,bottom,col,z=18){
+  lines.forEach((line,i)=>label(line.replaceAll('@','\\'),x,bottom-(lines.length-1-i)*(z-1),Array.isArray(col)?col[i]||col.at(-1):col,z))
+ }
+ for(let i=1;i<94;i++)label(i%9?'·':'+',(i*317)%1080,(i*i*37)%308, i%3?'#7685b3':'#edc68c',12+4*Math.sin(t*2+i));
+ art(['  .--.'," / .' ","| (   "," @ '-.","  '--'"],135,134,gold,16);
+ for(let i=0;i<15;i++){
+  let x=i*88-(g.d*.095)%88;
+  art(['   /@   ','  /__@  ',' /____@ ',...Array(3+i*17%5).fill('|: [] :|')],x,447,'#382d50',18)
+ }
+ for(let i=0;i<6;i++){
+  let x=i*270+45-g.d*.29%270;
+  art(['===+=========+===','   @_________/   ','    |II II|    ',...Array(8).fill('    |:| |:|    '),'   _|_|_|_|_   ','  [_________]  '],x,447,'#20223f',20)
+ }
+ c.fillStyle='#101529';c.fillRect(0,450,1080,40);
+ for(let i=0;i<13;i++)art(['==========',' |______| ','____|_____'],100*i-g.d%100,490,['#f1b472','#96737c','#514762'],17);
+ c.shadowColor='#100c24';c.shadowBlur=4;c.shadowOffsetY=2;
+ const idle=g.mode==='ready',run=g.mode==='run';
+ let y=445-174*Math.sin(Math.PI*g.jump/.72),step=Math.floor(t*9)%2;
+ let pose=g.anim>0?g.pose:'';
+ art(['  .-===-.  ','  /~~~~~@  ',' (| o o |) ','  (@_v_/)  ',pose==='f'?' /|WWW|/^^':pose==='w'?' /|WWW|---':' /|WWW|@  ',' /|/ / |@ ','  / /  |  ',' /_/____@ ',g.jump?' _/   /_ ':step?' /    @__':' _/   |_ '],166,y-(step&&!g.jump?3:0),[gold,'#e5a46c',cream,'#e5a46c','#f9bb7f',cream,cream,cream,gold],18);
+ if(pose==='w')art(['      __.--~~*','_.--~~        '],287,375,gold);
+ for(const o of g.items){
+  const a=o.age||0,x=o.x;
+  c.save();c.translate(x,445);
+  if(o.k===0){
+   if(o.hit){c.translate(a*290,-Math.sin(a*5)*120);c.rotate(a*6)}
+   art(['  oo  $$$   oo ','[==============]',' ||          || ',' ||          || ','_||_        _||_'],0,0,[gold,'#ffc27d','#e39559'],18)
+  }else if(o.k===1){
+   if(o.hit){c.translate(a*700,-18*Math.abs(Math.sin(a*15)));c.scale(-1,1)}
+   art(o.ox?['@_/  _______ ','(oo)/       @',' @_/|_______|~','    ||    || ','    ^^    ^^ ']:['    .~~~~~. ','<>o( ~ ~ ~ )','  v(_______) ',step?'   /|   /|  ':'   |@   |@  '],0,0,mint,19)
+  }else{
+   art(['  _____  ',' /=====@ ',' | o o | ','  @_-_/  ',' /|   |@ ','  |---|  ',' /_____@ ','  /   @  '],0,0,[rose,rose,cream,cream,rose],17)
+  }
+  c.restore();
+  if(idle)label(['[F]','[W]','[SPACE]'][o.k],x,293,[gold,mint,rose][o.k],19)
+ }
+ for(let p of g.coins)label('$',p.x,p.y,gold,21);
+ if(idle){
+  logo(c,'CLEANING',38,cream);logo(c,'THE TEMPLE',126,gold);
+ }else if(run){
+  label('COURT 0'+(g.level+1)+'  /  '+levels[g.level].toUpperCase(),540,42,'#b9c5e4',19);
+  if(g.msgTime>0)label(g.msg,540,100,g.msgColor,26);
+  if(g.talkTime>0)label(g.talk,540,144,cream,19);
+  const o=g.items.find(o=>!o.done);
+  if(o&&inRange(g,o)&&!g.jump&&!g.anim)label(['[ F ]','[ W ]','[ SPACE ]'][o.k],o.x,256,[gold,mint,rose][o.k],24);
+ }else{
+  c.fillStyle='#070b1ed9';c.fillRect(0,0,1080,490);
+  label(g.mode==='over'?'THE MONEY CHANGERS HAVE RETURNED':'PAUSED',540,93,gold,38);
+  label(g.score+' ZEAL   /   BEST '+g.best,540,157,cream,28);
+  label(g.count[0]+' TABLES FLIPPED    '+g.count[1]+' ANIMALS DRIVEN OUT    '+g.count[2]+' PEOPLE SPARED',540,351,mint,21);
+  label(g.money+' DENARII SCATTERED',540,399,gold,21)
+ }
+ c.shadowBlur=0;c.shadowOffsetY=0;
+ if(g.flash>0){c.fillStyle='rgba(255,80,60,'+g.flash+')';c.fillRect(0,0,1080,490)}
+}
+const storage='cleaning-temple.best.v1';
+function fresh(){
+ let best=0;try{best=Number(localStorage.getItem(storage))||0}catch{}
+ return {mode:'ready',best,score:0,lives:3,streak:0,level:0,speed:265,d:0,jump:0,anim:0,flash:0,msgTime:0,talkTime:0,
+ count:[0,0,0],money:0,coins:[],items:[{x:401,k:0},{x:681,k:1},{x:920,k:2}]}
+}
+const multiplier=g=>g.streak>=10?3:g.streak>=5?2:1;
+const timeLeft=(g,o)=>(o.x-166)/g.speed;
+const inRange=(g,o)=>timeLeft(g,o)<=(o.k===2?.58:.54);
+function resolve(g,o,hit,perfect){
+ o.done=true;o.hit=hit;o.age=0;g.msgTime=.78;g.talkTime=0;
+ if(!hit){
+  g.streak=0;g.lives--;g.flash=.27;g.msgColor=rose;
+  g.msg=['TABLE LEFT STANDING','ANIMAL STILL INSIDE','SPARE THE MERCHANT'][o.k]+'   -1 LIFE';
+  if(!g.lives)g.mode='over';
+  return
+ }
+ g.streak++;g.count[o.k]++;
+ const points=(perfect?150:100)*multiplier(g);
+ g.score+=points;
+ if(g.score>g.best){g.best=g.score;try{localStorage.setItem(storage,g.best)}catch{}}
+ g.msgColor=perfect?gold:mint;
+ g.msg=(perfect?'PERFECT!':["FLIPPED!","DRIVEN OUT!","CLEARED!"][o.k])+'  +'+points;
+ if(o.k===0){
+  const n=8+Math.floor(Math.random()*10);g.money+=n;
+  for(let i=0;i<n;i++)g.coins.push({x:o.x,y:370,vx:Math.random()*480-200,vy:-220-Math.random()*330});
+  g.talk=pick(['"MY DENARII!"','"WE HAVE A PERMIT!"','"THAT WAS IMPORTED!"','"CALL THE SANHEDRIN!"']);g.talkTime=.9
+ }
+ if(g.streak%5===0){g.talk=pick(['RIGHTEOUS INDIGNATION!','HOLY COMBO!','ZEAL INTENSIFIES!']);g.talkTime=.9}
+}
+function act(g,key){
+ if(g.jump||g.anim>0)return;
+ const o=g.items.find(o=>!o.done);
+ g.pose=key;g.anim=.21;
+ if(key===' ')g.jump=.72;
+ if(!o||!inRange(g,o))return;
+ const left=timeLeft(g,o);
+ const good=key===keys[o.k]&&(key!==' '||left>=.12);
+ resolve(g,o,good,Math.abs(left-(o.k===2?.36:.25))<.078)
+}
+function tick(g,dt){
+ for(const k of ['anim','flash','jump','msgTime','talkTime'])g[k]=Math.max(0,g[k]-dt);
+ g.level=Math.min(4,Math.floor(g.d/3300));
+ g.speed=265+g.level*49;
+ const dx=dt*g.speed;g.d+=dx;
+ for(let o of g.items){
+  o.x-=dx;
+  if(o.done)o.age+=dt;
+  else if(o.x<166+(o.k===2?g.speed*.12:47))resolve(g,o,false,false)
+ }
+ g.items=g.items.filter(o=>o.x>-125&&!(o.hit&&o.k!==2&&o.age>.64));
+ if(!g.items.length||g.items.at(-1).x<1180){
+  let last=g.items.at(-1);
+  const gap=g.speed*([1.62,1.4,1.21,1.08,.97][g.level]+Math.random()*.16);
+  const k=pick([[0,1,2],[0,0,2,1],[1,1,0,2],[0,1,2],[0,1,2]][g.level]);
+  g.items.push({x:last?last.x+gap:1250,k,ox:g.level>=2&&Math.random()<.5})
+ }
+ for(let p of g.coins){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1020*dt}
+ g.coins=g.coins.filter(p=>p.y<450)
+}
+function CleaningTheTemple({autoFocus=false}){
+ const root=React.useRef(),canvas=React.useRef(),command=React.useRef();
+ const [s,set]=React.useState(fresh);
+ React.useEffect(()=>{
+  let g=fresh(),frame,prev=performance.now(),time=0,stamp='';
+  const c=canvas.current.getContext('2d'),el=root.current;
+  function sync(){
+   let on=g.jump?' ':g.anim?g.pose:'';
+   let id=[g.mode,g.score,g.streak,g.lives,on].join('/');
+   if(id!==stamp){stamp=id;set({...g,on})}
+  }
+  function input(k){
+   if(k==='enter'&&['ready','over'].includes(g.mode)){
+    g=fresh();g.mode='run';g.items=[{x:850,k:0},{x:1290,k:1},{x:1730,k:2}]
+   }else if(['p','escape','enter'].includes(k)&&g.mode==='paused')g.mode='run';
+   else if(['p','escape'].includes(k)&&g.mode==='run')g.mode='paused';
+   else if(g.mode==='run'&&keys.includes(k))act(g,k);
+   sync()
+  }
+  command.current=k=>{el.focus({preventScroll:true});input(k)};
+  function keydown(e){
+   if(e.ctrlKey||e.metaKey||e.altKey)return;
+   const k=e.key.toLowerCase();
+   if(e.target.tagName==='BUTTON'&&['enter',' '].includes(k))return;
+   if([...keys,'enter','escape','p'].includes(k)){
+    e.preventDefault();if(!e.repeat)input(k)
+   }
+  }
+  function pause(){if(g.mode==='run')input('p')}
+  function leave(e){if(!el.contains(e.relatedTarget))pause()}
+  function loop(now){
+   let dt=Math.min(.05,(now-prev)/1000);prev=now;
+   if(g.mode==='run')tick(g,dt);
+   if(g.mode==='ready'||g.mode==='run')time+=dt;
+   paint(c,g,time);sync();frame=requestAnimationFrame(loop)
+  }
+  if(autoFocus)el.focus({preventScroll:true});
+  el.addEventListener('keydown',keydown);el.addEventListener('focusout',leave);window.addEventListener('blur',pause);
+  frame=requestAnimationFrame(loop);
+  return ()=>{cancelAnimationFrame(frame);el.removeEventListener('keydown',keydown);el.removeEventListener('focusout',leave);window.removeEventListener('blur',pause)}
+ },[autoFocus]);
+ const stat=(name,val,color)=>h('span',null,name+' ',h('strong',{className:color},val));
+ return h('section',{className:'ctt',tabIndex:0,ref:root,'aria-label':'Cleaning the Temple, arcade game'},
+  h('header',null,h('b',null,'✦  TEMPLE ARCADE'),h('span',null,'ENDLESS RUNNER  /  V1.0')),
+  h('main',null,
+   h('div',{className:'stats'},stat('ZEAL',String(s.score).padStart(6,'0'),'gold'),stat('BEST',String(s.best).padStart(6,'0')),stat('COMBO',multiplier(s)+'×'),stat('LIVES','✝ '.repeat(s.lives),'gold')),
+   h('div',{className:'stage'},h('canvas',{ref:canvas,width:1080,height:490,'aria-label':'Jesus runs through the temple courtyard'}),
+    s.mode!=='run'&&h('button',{className:'start',onClick:()=>command.current('enter')},'▶  '+({ready:'PRESS ENTER TO BEGIN',over:'ENTER TO RETRY',paused:'ENTER TO RESUME'}[s.mode]))),
+   h('nav',{'aria-label':'Keyboard controls'},...['Flip table','Crack whip','Jump over people'].map((v,i)=>h('span',{key:i,className:s.on===keys[i]?'on':''},h('kbd',null,['F','W','SPACE'][i]),v.toUpperCase())))),
+  h('footer',null,h('span',null,'ACT WHEN THE KEY APPEARS ABOVE THE TARGET'),h('button',{disabled:!['run','paused'].includes(s.mode),onClick:()=>command.current('p')},s.mode==='paused'?'[P] RESUME':'[P] PAUSE')))
+}
+window.CleaningTheTemple=CleaningTheTemple;
+ReactDOM.createRoot(mount).render(h(CleaningTheTemple,{autoFocus:true}));
+})();
+</script>
 </body>
 </html>
