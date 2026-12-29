@@ -1,0 +1,43 @@
+name: Check JavaScript
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          import subprocess
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inline = False
+                  self.parts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script' and not dict(attrs).get('src'):
+                      self.inline = True
+              def handle_endtag(self, tag):
+                  if tag == 'script':
+                      self.inline = False
+              def handle_data(self, data):
+                  if self.inline:
+                      self.parts.append(data)
+
+          parser = Scripts()
+          with open('index.html', encoding='utf-8') as page:
+              parser.feed(page.read())
+          if not parser.parts:
+              raise SystemExit('No inline JavaScript found')
+          subprocess.run(['node', '--check'], input='\n'.join(parser.parts), text=True, check=True)
+          PY
